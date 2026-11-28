@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StayConnect.Api/StayConnect.Api.csproj" />
+  <Project Path="StayConnect.Client/StayConnect.Client.csproj" />
+</Solution>

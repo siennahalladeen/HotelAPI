@@ -1,0 +1,22 @@
+
+# .NET build files
+bin/
+obj/
+.vs/
+
+# VS Code
+.vscode/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets
+appsettings.Development.local.json
+*.pfx
+*.user
+
+# Operating system files
+.DS_Store
+Thumbs.db

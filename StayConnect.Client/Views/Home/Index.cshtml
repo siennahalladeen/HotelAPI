@@ -1,0 +1,176 @@
+﻿
+@{
+    ViewData["Title"] = "Discover Your Next Stay";
+}
+
+<section class="hero">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <span class="eyebrow">WELCOME TO STAYCONNECT</span>
+
+            <h1>Extraordinary stays.<br />
+                Unforgettable memories.</h1>
+
+            <p>
+                Discover beautiful hotels, explore destinations,
+                and find the perfect place for your next getaway.
+            </p>
+
+            <a href="#destinations" class="hero-button">
+                Explore Destinations
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="search-section">
+    <div class="search-heading">
+        <span class="eyebrow">YOUR JOURNEY BEGINS HERE</span>
+        <h2>Find your perfect stay</h2>
+        <p>Where will your next adventure take you?</p>
+    </div>
+
+    <form class="search-box" id="hotelSearchForm">
+        <div class="search-field">
+            <label for="city">Destination</label>
+            <select id="city" name="city" required>
+                <option value="">Select a destination</option>
+                <option value="Toronto">Toronto</option>
+                <option value="Vancouver">Vancouver</option>
+                <option value="Montreal">Montreal</option>
+            </select>
+        </div>
+
+        <div class="search-field">
+            <label for="checkIn">Check-in</label>
+            <input type="date" id="checkIn"
+                   name="checkIn" required />
+        </div>
+
+        <div class="search-field">
+            <label for="checkOut">Check-out</label>
+            <input type="date" id="checkOut"
+                   name="checkOut" required />
+        </div>
+
+        <div class="search-field">
+            <label for="guests">Guests</label>
+            <select id="guests" name="guests">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+            </select>
+        </div>
+
+        <button type="submit" class="search-button">
+            Search Hotels
+        </button>
+    </form>
+    <p id="searchMessage" class="search-message"
+       role="status" aria-live="polite"></p>
+</section>
+
+<section class="destinations" id="destinations">
+    <div class="section-header">
+        <div>
+            <span class="eyebrow">EXPLORE CANADA</span>
+            <h2>Popular destinations</h2>
+        </div>
+        <p>Discover extraordinary places across the country.</p>
+    </div>
+
+    <div class="destination-grid">
+        <article class="destination-card">
+            <img
+                src="https://images.unsplash.com/photo-1517090504586-fde19ea6066f?auto=format&fit=crop&w=1000&q=85"
+                alt="Toronto skyline" />
+            <div class="destination-info">
+                <span>ONTARIO, CANADA</span>
+                <h3>Toronto</h3>
+                <p>Explore the heart of the city</p>
+            </div>
+        </article>
+
+        <article class="destination-card">
+            <img
+                src="https://images.unsplash.com/photo-1559511260-66a654ae982a?auto=format&fit=crop&w=1000&q=85"
+                alt="Vancouver city and mountains" />
+            <div class="destination-info">
+                <span>BRITISH COLUMBIA, CANADA</span>
+                <h3>Vancouver</h3>
+                <p>Where mountains meet the ocean</p>
+            </div>
+        </article>
+
+        <article class="destination-card">
+            <img
+                src="https://images.unsplash.com/photo-1519178614-68673b201f36?auto=format&fit=crop&w=1000&q=85"
+                alt="Montreal architecture" />
+            <div class="destination-info">
+                <span>QUEBEC, CANADA</span>
+                <h3>Montreal</h3>
+                <p>Experience culture and charm</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <span class="feature-icon">✦</span>
+        <h3>Curated Stays</h3>
+        <p>Discover carefully selected hotels
+           in remarkable destinations.</p>
+    </div>
+
+    <div class="feature">
+        <span class="feature-icon">◇</span>
+        <h3>Easy Booking</h3>
+        <p>Find rooms, compare options, and
+           plan your stay with confidence.</p>
+    </div>
+
+    <div class="feature">
+        <span class="feature-icon">✧</span>
+        <h3>Transparent Pricing</h3>
+        <p>Explore nightly room rates before
+           making your reservation.</p>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+    const searchForm = document.getElementById("hotelSearchForm");
+    const checkIn = document.getElementById("checkIn");
+    const checkOut = document.getElementById("checkOut");
+    const searchMessage = document.getElementById("searchMessage");
+
+    const today = new Date();
+    const localToday = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    checkIn.min = localToday;
+    checkOut.min = localToday;
+
+    checkIn.addEventListener("change", () => {
+        checkOut.min = checkIn.value || localToday;
+    });
+
+    searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        if (checkOut.value <= checkIn.value) {
+            searchMessage.textContent =
+                "Check-out must be after check-in.";
+            return;
+        }
+
+        searchMessage.textContent =
+            "Search interface is ready. API integration is next.";
+    });
+</script>
+}
