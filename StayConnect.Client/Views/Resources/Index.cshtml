@@ -1,0 +1,313 @@
+@model StayConnect.Client.ViewModels.ResourcePageViewModel
+
+@{
+    ViewData["Title"] = $"{Model.ResourceTitle} API Console";
+
+    var statusClass = Model.RequestSucceeded == true
+        ? "status-ok"
+        : Model.RequestSucceeded == false
+            ? "status-fail"
+            : "";
+}
+
+<section class="console-hero">
+    <div>
+        <div class="eyebrow">STAYCONNECT · API CONSUMER</div>
+        <h1>Resource console</h1>
+        <p>
+            Send all six required HTTP operations
+            to the StayConnect API.
+        </p>
+    </div>
+    <div class="connection-pill">
+        <span class="connection-dot"></span>
+        API client
+    </div>
+</section>
+
+<nav class="resource-tabs">
+    <a class="@(Model.Resource == "hotels" ? "active" : "")"
+       asp-action="Index"
+       asp-route-resource="hotels">
+        Hotels
+    </a>
+
+    <a class="@(Model.Resource == "rooms" ? "active" : "")"
+       asp-action="Index"
+       asp-route-resource="rooms">
+        Rooms
+    </a>
+
+    <a class="@(Model.Resource == "reservations" ? "active" : "")"
+       asp-action="Index"
+       asp-route-resource="reservations">
+        Reservations
+    </a>
+</nav>
+
+<div class="console-grid">
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">REQUEST BUILDER</span>
+                <h2>@Model.ResourceTitle</h2>
+            </div>
+
+            <span class="endpoint-tag">
+                @Model.Endpoint
+            </span>
+        </div>
+
+        <form asp-action="Execute"
+              method="post"
+              id="apiRequestForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="resource"
+                   value="@Model.Resource" />
+
+            <div class="form-row">
+                <div class="field grow">
+                    <label for="operation">
+                        HTTP operation
+                    </label>
+
+                    <select id="operation" name="operation">
+                        <option value="GETALL">GET · Get all</option>
+                        <option value="GETBYID">GET · Get by ID</option>
+                        <option value="POST">POST · Create</option>
+                        <option value="PUT">PUT · Replace</option>
+                        <option value="PATCH">PATCH · Update</option>
+                        <option value="DELETE">DELETE · Remove</option>
+                    </select>
+                </div>
+
+                <div class="field id-field">
+                    <label for="recordId">Record ID</label>
+
+                    <input id="recordId"
+                           name="id"
+                           type="number"
+                           min="1"
+                           value="1" />
+                </div>
+            </div>
+
+            <div class="field body-field" id="bodyField">
+                <div class="label-line">
+                    <label for="requestBody">
+                        JSON request body
+                    </label>
+
+                    <button type="button"
+                            class="text-button"
+                            id="loadSample">
+                        Load sample
+                    </button>
+                </div>
+
+                <textarea id="requestBody"
+                          name="requestBody"
+                          rows="14"
+                          spellcheck="false"></textarea>
+
+                <small>
+                    POST and PUT use complete DTOs.
+                    PATCH sends only the fields being changed.
+                </small>
+            </div>
+
+            <div class="request-footer">
+                <span>
+                    Request sent using <code>HttpClient</code>
+                </span>
+
+                <button type="submit" class="primary-button">
+                    Send request →
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="panel">
+        <span class="eyebrow">CONNECTION</span>
+        <h2>API settings</h2>
+
+        <div class="setting-item">
+            <span>Base URL</span>
+            <code>@Model.ApiBaseUrl</code>
+        </div>
+
+        <div class="setting-item">
+            <span>API key header</span>
+            <code>x-apikey</code>
+        </div>
+
+        <div class="setting-item">
+            <span>API key configured</span>
+            <strong>
+                @(Model.ApiKeyConfigured ? "Yes" : "No")
+            </strong>
+        </div>
+
+        <div class="info-callout">
+            <strong>Apigee configuration</strong>
+            <p>
+                Set Api:BaseUrl to your Apigee proxy URL
+                and Api:ApiKey to your developer app key.
+                Keep the key out of source control.
+            </p>
+        </div>
+
+        <div class="operation-list">
+            <span>Supported operations</span>
+            <div>GET · Get all / Get by ID</div>
+            <div>POST · Create</div>
+            <div>PUT · Full replacement</div>
+            <div>PATCH · Partial update</div>
+            <div>DELETE · Remove</div>
+        </div>
+    </aside>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <section class="response-panel response-error">
+        <h2>Request could not be sent</h2>
+        <p>@Model.ErrorMessage</p>
+    </section>
+}
+
+@if (Model.ResponseStatus.HasValue)
+{
+    <section class="response-panel">
+        <div class="response-heading">
+            <h2>API response</h2>
+
+            <span class="status-badge @statusClass">
+                @Model.ResponseStatus
+                @Model.ResponseReason
+            </span>
+        </div>
+
+        <p>
+            @(Model.RequestSucceeded == true
+                ? "Request succeeded"
+                : "Request returned an error")
+        </p>
+
+        <pre class="json-response"><code>@Model.ResponseBody</code></pre>
+    </section>
+}
+
+@section Scripts {
+<script>
+(() => {
+    const resource = @Html.Raw(
+        System.Text.Json.JsonSerializer.Serialize(Model.Resource));
+
+    const operation = document.getElementById("operation");
+    const idInput = document.getElementById("recordId");
+    const bodyField = document.getElementById("bodyField");
+    const bodyInput = document.getElementById("requestBody");
+    const sampleButton = document.getElementById("loadSample");
+
+    const samples = {
+        hotels: {
+            POST: {
+                name: "Harbour View Hotel",
+                city: "Toronto",
+                country: "Canada",
+                address: "100 Harbour Street",
+                description: "Sample hotel"
+            },
+            PUT: {
+                name: "Harbour View Hotel",
+                city: "Toronto",
+                country: "Canada",
+                address: "100 Harbour Street",
+                description: "Updated hotel"
+            },
+            PATCH: {
+                city: "Toronto",
+                description: "Updated description"
+            }
+        },
+
+        rooms: {
+            POST: {
+                roomNumber: "901",
+                hotelId: 1,
+                roomTypeId: 1,
+                pricePerNight: 189.00,
+                isActive: true
+            },
+            PUT: {
+                roomNumber: "901",
+                hotelId: 1,
+                roomTypeId: 1,
+                pricePerNight: 199.00,
+                isActive: true
+            },
+            PATCH: {
+                pricePerNight: 199.00,
+                isActive: true
+            }
+        },
+
+        reservations: {
+            POST: {
+                roomId: 1,
+                guestName: "Alex Morgan",
+                guestEmail: "alex.morgan@example.com",
+                checkInDate: "2027-05-10",
+                checkOutDate: "2027-05-13"
+            },
+            PUT: {
+                roomId: 1,
+                guestName: "Alex Morgan",
+                guestEmail: "alex.morgan@example.com",
+                checkInDate: "2027-05-10",
+                checkOutDate: "2027-05-13",
+                status: "Confirmed"
+            },
+            PATCH: {
+                status: "Cancelled"
+            }
+        }
+    };
+
+    function updateForm() {
+        const op = operation.value;
+
+        const needsId = [
+            "GETBYID", "PUT", "PATCH", "DELETE"
+        ].includes(op);
+
+        const needsBody = [
+            "POST", "PUT", "PATCH"
+        ].includes(op);
+
+        idInput.disabled = !needsId;
+        idInput.required = needsId;
+
+        bodyField.hidden = !needsBody;
+        sampleButton.hidden = !needsBody;
+    }
+
+    sampleButton.addEventListener("click", () => {
+        const sample = samples[resource]?.[operation.value];
+
+        if (sample) {
+            bodyInput.value = JSON.stringify(sample, null, 2);
+        }
+    });
+
+    operation.addEventListener("change", updateForm);
+
+    updateForm();
+})();
+</script>
+}

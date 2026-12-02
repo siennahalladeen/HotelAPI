@@ -1,16 +1,26 @@
-
 using Microsoft.EntityFrameworkCore;
 using StayConnect.Api.Data;
+using StayConnect.Api.Mapping;
+using StayConnect.Api.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+// SQL Server (Amazon RDS)
 builder.Services.AddDbContext<StayConnectDbContext>(options =>
-    options.UseSqlite(
+    options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
+
+// Repository pattern
+builder.Services.AddScoped<IHotelRepository, HotelRepository>();
+builder.Services.AddScoped<IRoomRepository, RoomRepository>();
+builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+
+// AutoMapper
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
 
 // OpenAPI 3.0 for Google Apigee
 builder.Services.AddOpenApi("v1", options =>
